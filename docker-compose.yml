@@ -1,0 +1,25 @@
+# Este archivo no se usa directamente.
+# Usar los archivos de ambiente correspondientes:
+#
+# DEV  (api + loki + grafana, DB en postgresdb:codexly_db_test):
+#   docker compose -f docker-compose.dev.yml --env-file .env.dev up -d
+#   docker compose -f docker-compose.dev.yml --env-file .env.dev down
+#
+# PROD (postgres + loki + grafana + api):
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod down
+#
+# Contenedores DEV:
+#   codexly-api-dev       → 8081
+#   codexly-loki-dev      → 3200
+#   codexly-grafana-dev   → 3002
+#   DB dev                → postgresdb (codexly-network-dev) / codexly_db_test
+#
+# Contenedores PROD:
+#   codexly-postgres      → 5432
+#   codexly-loki          → 3100
+#   codexly-grafana       → 3001
+#   codexly-api           → 8080
+#
+# NOTA: postgresdb debe estar conectado a codexly-network-dev:
+#   docker network connect codexly-network-dev postgresdb

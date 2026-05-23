@@ -1,0 +1,64 @@
+services:
+
+  codexly-api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: codexly-api-dev
+    restart: no
+    ports:
+      - "8081:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_INTERNAL_SECRET=${JWT_INTERNAL_SECRET}
+      - JWT_EXTERNAL_SECRET=${JWT_EXTERNAL_SECRET}
+      - AES_KEY=${AES_KEY}
+      - AES_IV=${AES_IV}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
+      - MAIL_HOST=${MAIL_HOST:-smtp.gmail.com}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+    depends_on:
+      - codexly-loki-dev
+    networks:
+      - codexly-network-dev
+
+  codexly-loki-dev:
+    image: grafana/loki:3.4.2
+    container_name: codexly-loki-dev
+    restart: no
+    ports:
+      - "3200:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - codexly-loki-data-dev:/loki
+    networks:
+      - codexly-network-dev
+
+  codexly-grafana-dev:
+    image: grafana/grafana:11.6.1
+    container_name: codexly-grafana-dev
+    restart: no
+    ports:
+      - "3002:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - codexly-grafana-data-dev:/var/lib/grafana
+    depends_on:
+      - codexly-loki-dev
+    networks:
+      - codexly-network-dev
+
+networks:
+  codexly-network-dev:
+    external: true
+
+volumes:
+  codexly-loki-data-dev:
+  codexly-grafana-data-dev:

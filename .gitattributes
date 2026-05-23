@@ -1,0 +1,22 @@
+# Normalize line endings
+* text=auto
+
+# Shell scripts and Unix tools must stay LF
+/mvnw text eol=lf
+*.sh text eol=lf
+*.sql text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.xml text eol=lf
+*.java text eol=lf
+*.properties text eol=lf
+
+# Windows-only files
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binaries
+*.jar binary
+*.png binary
+*.jpg binary
+*.ico binary

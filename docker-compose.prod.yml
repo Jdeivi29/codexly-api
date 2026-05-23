@@ -1,0 +1,92 @@
+services:
+
+  codexly-postgres:
+    image: pgvector/pgvector:pg17
+    container_name: codexly-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=codexly_db
+      - POSTGRES_USER=${DB_USERNAME:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-1234}
+    volumes:
+      - codexly-postgres-data:/var/lib/postgresql/data
+      # Init scripts run once on first startup (when data volume is empty)
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - codexly-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d codexly_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  codexly-loki:
+    image: grafana/loki:3.4.2
+    container_name: codexly-loki
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - codexly-loki-data:/loki
+    networks:
+      - codexly-network
+
+  codexly-grafana:
+    image: grafana/grafana:11.6.1
+    container_name: codexly-grafana
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - codexly-grafana-data:/var/lib/grafana
+    depends_on:
+      - codexly-loki
+    networks:
+      - codexly-network
+
+  codexly-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: codexly-api
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_URL=jdbc:postgresql://codexly-postgres:5432/codexly_db?currentSchema=codexly
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-1234}
+      - JWT_INTERNAL_SECRET=${JWT_INTERNAL_SECRET}
+      - JWT_EXTERNAL_SECRET=${JWT_EXTERNAL_SECRET}
+      - AES_KEY=${AES_KEY}
+      - AES_IV=${AES_IV}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
+      - LOKI_URL=http://codexly-loki:3100
+      - MAIL_HOST=${MAIL_HOST:-smtp.gmail.com}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+    depends_on:
+      codexly-postgres:
+        condition: service_healthy
+      codexly-loki:
+        condition: service_started
+    networks:
+      - codexly-network
+
+networks:
+  codexly-network:
+    name: codexly-network
+
+volumes:
+  codexly-postgres-data:
+  codexly-loki-data:
+  codexly-grafana-data:

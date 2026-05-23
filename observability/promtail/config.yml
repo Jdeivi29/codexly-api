@@ -1,0 +1,25 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: codexly-app
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\S+)\s+(?P<level>\w+)\s+\[(?P<app>[^\]]+)\]\s+\[(?P<thread>[^\]]+)\]\s+(?P<logger>\S+)\s+:\s+(?P<message>.*)$'
+      - labels:
+          level:
+          app:
+      - timestamp:
+          source: timestamp
+          format: "2006-01-02T15:04:05.000-07:00"
+    static_configs:
+      - labels:
+          job: codexly
+          __path__: /var/log/codexly/*.log

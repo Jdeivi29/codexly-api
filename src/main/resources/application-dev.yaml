@@ -1,0 +1,51 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/codexly_db_test?currentSchema=codexly
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: CodexlyHikariPool
+
+  jpa:
+    properties:
+      hibernate:
+        "[format_sql]": true
+        "[show_sql]": false
+
+server:
+  port: 8080
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+codexly:
+  loki:
+    url: http://localhost:3200
+  security:
+    aes-key: ${AES_KEY}
+    aes-iv: ${AES_IV}
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:5173
+  jobs:
+    purge-sessions-cron: "0 0 2 * * *"
+    purge-otps-cron: "0 15 2 * * *"
+    purge-notifications-cron: "0 30 2 * * *"
+    purge-webhooks-cron: "0 45 2 * * *"
+    kpi-daily-cron: "0 0 1 * * *"
+    warranty-expiry-cron: "0 0 3 * * *"
+    stock-alert-cron: "0 30 8 * * *"
+    notification-retention-days: 90
+    webhook-retention-days: 30
+
+logging:
+  level:
+    "[com.codexly]": DEBUG
+    "[org.springframework.security]": DEBUG

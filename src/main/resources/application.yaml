@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: codexly
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        "[default_schema]": codexly
+        "[format_sql]": false
+        "[show_sql]": false
+    open-in-view: false
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": true
+      "[mail.smtp.starttls.enable]": true
+
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  servlet:
+    context-path: /codexly/api/v1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+codexly:
+  authentication:
+    jwt:
+      internalSecret: ${JWT_INTERNAL_SECRET}
+      internalExpiration: 7200
+      externalSecret: ${JWT_EXTERNAL_SECRET}
+      externalExpiration: 18000
+      externalRefreshExpiration: 36000
+  security:
+    aes-key: ${AES_KEY}
+    aes-iv: ${AES_IV}
+    publicPaths:
+      - path: "/iam/sign-in"
+        method: POST
+      - path: "/iam/sign-up"
+        method: POST
+      - path: "/iam/activate"
+        method: POST
+      - path: "/iam/resend-otp"
+        method: POST
+      - path: "/iam/refresh-token"
+        method: POST
+      - path: "/iam/password-recovery"
+        method: POST
+      - path: "/notifications/stream/**"
+        method: GET
+      - path: "/logistics/shipments/webhook"
+        method: POST

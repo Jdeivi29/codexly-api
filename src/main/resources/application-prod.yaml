@@ -1,0 +1,40 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: ${DB_POOL_MIN:5}
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: CodexlyHikariPool
+
+server:
+  port: ${PORT:8080}
+
+codexly:
+  loki:
+    url: ${LOKI_URL:http://codexly-loki:3100}
+  security:
+    aes-key: ${AES_KEY}
+    aes-iv: ${AES_IV}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  jobs:
+    purge-sessions-cron: "0 0 2 * * *"
+    purge-otps-cron: "0 15 2 * * *"
+    purge-notifications-cron: "0 30 2 * * *"
+    purge-webhooks-cron: "0 45 2 * * *"
+    kpi-daily-cron: "0 0 1 * * *"
+    warranty-expiry-cron: "0 0 3 * * *"
+    stock-alert-cron: "0 30 8 * * *"
+    notification-retention-days: 90
+    webhook-retention-days: 30
+
+logging:
+  level:
+    "[com.codexly]": INFO
+    "[org.springframework.security]": WARN
